@@ -1,0 +1,62 @@
+"""Lich suat chieu trong ngay cua CGV: xem theo nhieu tieu chi bang sorted va khoa tuple, dat ve."""
+
+
+def make_shows():
+    """Co san. Du lieu mau: list cac suat [ma, phim, gio, phong, ghe trong] theo thu tu len lich."""
+    return [["S01", "Lật Mặt 8", "19:30", 3, 42], ["S02", "Doraemon", "09:15", 1, 120],
+            ["S03", "Lật Mặt 8", "09:15", 2, 42], ["S04", "Mai", "21:50", 1, 0],
+            ["S05", "Doraemon", "14:00", 2, 80], ["S06", "Mai", "19:30", 1, 42]]
+
+
+def check_criterion(text):
+    """Chuan hoa va kiem tra tieu chi 1, 2 hoac 3."""
+    criterion = str(text).strip()
+    if criterion not in ("1", "2", "3"):
+        raise ValueError("Tiêu chí phải là 1, 2 hoặc 3")
+    return criterion
+
+
+def sort_shows(shows, criterion):
+    """Tra list moi theo tieu chi; khong thay doi lich goc."""
+    criterion = check_criterion(criterion)
+
+    if criterion == "1":
+        return sorted(shows, key=lambda show: (show[2], show[3]))
+    if criterion == "2":
+        return sorted(shows, key=lambda show: (-show[4], show[2], show[3]))
+    return sorted(shows, key=lambda show: (show[1], show[2]))
+
+
+def find_show(shows, code):
+    """Tim suat theo ma, khong phan biet chu hoa va chu thuong."""
+    normalized_code = str(code).strip().upper()
+    for show in shows:
+        if show[0].upper() == normalized_code:
+            return show
+    raise ValueError("Không có suất " + normalized_code)
+
+
+def book(shows, code, seats_text):
+    """Dat ve hop le, cap nhat so ghe va tra ve ma cung so ghe con lai."""
+    show = find_show(shows, code)
+    available = show[4]
+
+    if available <= 0:
+        raise ValueError("Suất " + show[0] + " đã hết vé")
+
+    try:
+        seats = int(str(seats_text).strip())
+    except (TypeError, ValueError):
+        raise ValueError("Số vé phải từ 1 đến " + str(available))
+
+    if seats < 1 or seats > available:
+        raise ValueError("Số vé phải từ 1 đến " + str(available))
+
+    show[4] -= seats
+    return show[0], show[4]
+
+
+def still_open(shows):
+    """Tra cac suat con ghe, theo gio tang dan va phong tang dan."""
+    available_shows = [show for show in shows if show[4] > 0]
+    return sort_shows(available_shows, "1")
